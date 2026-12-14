@@ -2,6 +2,8 @@ name: ほんのひきだしの新刊発売日一覧を取る（毎週）
 on:
   schedule:
     - cron: "37 19 * * 0"   # 毎週月曜 4:37（日本時間）
+  push:
+    paths: ["trigger/hikidashi.txt"]   # このファイルを書き換えると手動で動かせる
   workflow_dispatch:
     inputs:
       from: {description: "最初の月（YYYY-MM）。空なら前月", default: ""}
