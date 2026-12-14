@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 LIMIT = int(os.environ.get("LIMIT", "0"))
 books = json.load(open(ROOT / "data/rank_meta.json"))  # build.py が書く {ISBN: {title, author}}
-p = ROOT / "data/bookmeter.json"; db = json.load(open(p))
+p = ROOT / "data/bookmeter.json"; db = json.load(open(p)) if p.exists() else {}
 today = datetime.date.today().isoformat()
 def norm(s): return re.sub(r"[\s　・、。,.!?！？～〜―\-‐「」『』【】（）()\[\]]", "", unicodedata.normalize("NFKC", s)).lower()
 def num(pat, h):
