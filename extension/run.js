@@ -155,6 +155,7 @@ const raw = async (p) => {
       lines.push(`読書メーター[${bhow}] ${b.missing ? "見つからない" : `登録${b.reg} 感想${b.rev} 評価${b.pct}%`}`);
     } catch (e) { lines.push("エラー " + String(e).slice(0, 80)); }
     n++; st(`${n} / ${todo.length} 冊目（Amazon ${amzOk}・読書メーター ${bmOk}）`);
+    if (n % 10 === 0) chrome.storage.local.set({running: Date.now()});  // 取得中であることを知らせ続ける（6時間ごとの見回りが二重に始めないように）
     log(`${i}  ` + lines.join("　／　"));
   }
   // 40冊ずつ区切って、3冊を同時に進める（各サイトの順番待ちで間隔は保たれる）。200冊ごとに保存
