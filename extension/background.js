@@ -6,9 +6,10 @@ chrome.alarms.onAlarm.addListener(async (a) => {
   if (a.name !== "check") return;
   const {token, lastMonth, lastNew, running} = await chrome.storage.local.get(["token", "lastMonth", "lastNew", "running"]);
   if (!token || (running && Date.now() - running < 3 * 3600e3)) return;
-  const ym = new Date().toISOString().slice(0, 7);
+  const jst = new Date(Date.now() + 9 * 3600e3).toISOString();  // 日本時間
+  const ym = jst.slice(0, 7);
   let mode = null;
-  if (lastMonth !== ym && new Date().getDate() >= 3) mode = "auto";
+  if (lastMonth !== ym && +jst.slice(8, 10) >= 3) mode = "auto";
   else if (lastMonth === ym && Date.now() - (lastNew || 0) > 7 * 86400e3) mode = "autonew";
   if (mode) chrome.tabs.create({url: chrome.runtime.getURL("run.html?mode=" + mode), active: false});
 });

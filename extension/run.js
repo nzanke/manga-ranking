@@ -74,7 +74,18 @@ async function save(token, path, db, message) {
   for (let k = 0; k < 4; k++) {
     try {
       const cur = await gh("GET", path + "?ref=main&t=" + Date.now(), token);
-      const merged = cur ? {...JSON.parse(unb64(cur.content)), ...db} : db;
+      let old = {};
+      if (cur) {
+        // 1MBを超えるファイルは、この読み方だと中身が空で返る（GitHubの仕様）。そのときは中身だけ raw で読み直す
+        if (cur.content && cur.encoding === "base64") old = JSON.parse(unb64(cur.content));
+        else {
+          const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=main&t=${Date.now()}`, {cache: "no-store",
+            headers: {Authorization: `Bearer ${token}`, Accept: "application/vnd.github.raw+json"}});
+          if (!r.ok) throw new Error(`GitHub ${r.status}: ${path} の中身を読めませんでした`);
+          old = await r.json();
+        }
+      }
+      const merged = {...old, ...db};
       await gh("PUT", path, token, {message, content: b64(JSON.stringify(merged, null, 0)), sha: cur && cur.sha, branch: "main"});
       return;
     } catch (e) {
@@ -104,7 +115,8 @@ const raw = async (p) => {
   log(`対象の一覧：${Array.isArray(tj) ? tj.length : 0} 冊（GitHubから読み込み）`);
   const targets = Array.isArray(tj) ? tj.filter(i => /^978\d{10}$/.test(i)) : [];
   const pa = await raw("data/amazon.json"), pb = await raw("data/bookmeter.json");
-  const ym = new Date().toISOString().slice(0, 7), today = new Date().toISOString().slice(0, 10);
+  const jst = new Date(Date.now() + 9 * 3600e3).toISOString();  // 日本時間
+  const ym = jst.slice(0, 7), today = jst.slice(0, 10);
   let todo;
   if (mode === "retry") todo = targets.filter(i => pa[i]?.missing || pb[i]?.missing || !pa[i] || !pb[i] || (pa[i]?.via === "search" && !pa[i]?.paper) || pa[i]?.redo);
   else if (mode === "new") todo = targets.filter(i => !pa[i] || !pb[i]);  // 新しく加わった本（まだ一度も取っていない本）だけ
@@ -145,11 +157,11 @@ const raw = async (p) => {
     n++; st(`${n} / ${todo.length} 冊目（Amazon ${amzOk}・読書メーター ${bmOk}）`);
     log(`${i}  ` + lines.join("　／　"));
   }
-  // 40冊ずつ区切って、3冊を同時に進める（各サイトの順番待ちで間隔は保たれる）。区切りごとに保存
+  // 40冊ずつ区切って、3冊を同時に進める（各サイトの順番待ちで間隔は保たれる）。200冊ごとに保存
   for (let k = 0; k < todo.length && !stop; k += 40) {
     const chunk = todo.slice(k, k + 40); let q = 0;
     await Promise.all([0, 1, 2].map(async () => { while (q < chunk.length && !stop) await one(chunk[q++]); }));
-    if (saving && k + 40 < todo.length) { await save(token, "data/amazon.json", A, "Amazonの評価を更新（拡張機能）"); await save(token, "data/bookmeter.json", B, "読書メーターの評価を更新（拡張機能）"); log("— 途中まで保存しました —"); }
+    if (saving && (k + 40) % 200 === 0 && k + 40 < todo.length) { await save(token, "data/amazon.json", A, "Amazonの評価を更新（拡張機能）"); await save(token, "data/bookmeter.json", B, "読書メーターの評価を更新（拡張機能）"); log("— 途中まで保存しました —"); }
   }
   if (saving && Object.keys(A).length) await save(token, "data/amazon.json", A, "Amazonの評価を更新（拡張機能）");
   if (saving && Object.keys(B).length) await save(token, "data/bookmeter.json", B, "読書メーターの評価を更新（拡張機能）");
