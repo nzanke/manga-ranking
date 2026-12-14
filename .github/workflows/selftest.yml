@@ -1,0 +1,32 @@
+name: 試験：大きなファイルを窓口で書き込めるか
+on:
+  push:
+    paths: [".github/workflows/selftest.yml"]
+permissions: {contents: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 書き込み・読み返し・削除
+        env: {GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}"}
+        run: |
+          python3 - <<'PY'
+          import json, base64, os, urllib.request
+          T = os.environ["GH_TOKEN"]; U = "https://api.github.com/repos/" + os.environ["REPO"] + "/contents/test/size.json"
+          def call(method, accept="application/vnd.github+json", body=None):
+              r = urllib.request.Request(U + ("?ref=main" if method == "GET" else ""), method=method, data=body and json.dumps(body).encode(),
+                  headers={"Authorization": "Bearer " + T, "Accept": accept, "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(r) as x: return x.status, x.read()
+              except urllib.error.HTTPError as e: return e.code, e.read()
+          d = {f"97840000{n:05d}": {"rating": 4.0, "count": 1, "asin": "x", "fetched": "2026-11-01"} for n in range(20000)}
+          s = json.dumps(d, separators=(",", ":"))
+          st, b = call("PUT", body={"message": "試験：大きなファイルの書き込み", "content": base64.b64encode(s.encode()).decode(), "branch": "main"})
+          print("書き込み", len(s), "バイト →", st, b[:200])
+          st, b = call("GET"); j = json.loads(b); print("JSONで読む →", st, "encoding", j.get("encoding"), "content の長さ", len(j.get("content") or ""), "sha", j.get("sha"))
+          st2, b2 = call("GET", "application/vnd.github.raw+json"); print("rawで読む →", st2, "件数", len(json.loads(b2)))
+          d["9784999999999"] = {"rating": 5}; s = json.dumps(d, separators=(",", ":"))
+          st3, b3 = call("PUT", body={"message": "試験：更新", "content": base64.b64encode(s.encode()).decode(), "sha": j["sha"], "branch": "main"})
+          print("shaを付けて更新 →", st3, b3[:120]); sha = json.loads(b3)["content"]["sha"]
+          st4, b4 = call("DELETE", body={"message": "試験のファイルを消す", "sha": sha, "branch": "main"}); print("削除 →", st4)
+          PY
