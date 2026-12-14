@@ -1,0 +1,24 @@
+name: ほんのひきだしの新刊発売日一覧を取る（毎週）
+on:
+  schedule:
+    - cron: "37 19 * * 0"   # 毎週月曜 4:37（日本時間）
+  workflow_dispatch:
+    inputs:
+      from: {description: "最初の月（YYYY-MM）。空なら前月", default: ""}
+      to: {description: "最後の月（YYYY-MM）。空なら2か月先", default: ""}
+permissions: {contents: write}
+concurrency: {group: data, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python scripts/hikidashi_harvest.py ${{ inputs.from }} ${{ inputs.to }}
+      - run: python scripts/build.py
+      - run: |
+          git config user.name nzanke && git config user.email nzanke@users.noreply.github.com
+          git add data docs && (git commit -m "ほんのひきだしの発売日一覧を更新" || exit 0)
+          git pull --rebase -X theirs -q && git push

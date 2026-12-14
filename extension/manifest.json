@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "マンガ注目度 評価取得",
+  "version": "1.0",
+  "description": "nzanke/manga-ranking の対象書籍について、Amazon と読書メーターの評価を取得して GitHub に保存します。",
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://www.amazon.co.jp/*",
+    "https://bookmeter.com/*",
+    "https://api.github.com/*",
+    "https://raw.githubusercontent.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyZjK8DT9BxfI0ZY5usZltPl7ybZAaco38BI5wPiQWFzvZJjOWE+cydP0HRQ2lNZVYdz2WlAR85hLCgX9ts3AM0uCf1kQ44pwT206hNqYErClXQmw5kKrLDZK309UwbBcsbSNb/1wTqPmqK/l0UCtv3aDjShKkXwzIu6BvNEL9L2cV2vXjQGQQLWXdrH1ipbdppxbLCUL0Zx0mXz7ACEHNXZh3qDzRgo+LG1EB89LHcEPU0w4ZBEMuHHVSPTLBCJxnxVMAvKBb+jrGX8nBdeXoX31Ud7HDvfO6dH1vutucabRKoBKSM+DqNxXst41zIp+/6Tmzrombf/KDafC+lnqOQIDAQAB"
+}

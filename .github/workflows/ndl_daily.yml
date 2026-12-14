@@ -1,0 +1,28 @@
+name: 国会図書館の新着コミック書誌を取る（毎日）
+on:
+  schedule:
+    - cron: "13 18 * * *"   # 毎日 3:13（日本時間）
+  workflow_dispatch:
+    inputs:
+      day: {description: "その日だけ取る（YYYY-MM-DD）。空なら、まだ取れていない日を最大14日前まで取る", default: ""}
+permissions: {contents: write}
+concurrency: {group: ndl, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: 取る（1日分に2時間ほどかかる。取れた日ごとに保存）
+        env: {COMMIT: "1"}
+        run: |
+          git config user.name nzanke && git config user.email nzanke@users.noreply.github.com
+          python scripts/ndl_daily.py "${{ inputs.day }}"
+      - name: サイトのデータを作り直す
+        run: |
+          git pull --rebase -q
+          python scripts/build.py
+          git add docs data/rank_meta.json && (git commit -m "サイトのデータを更新（国会図書館の新着）" || exit 0)
+          git pull --rebase -X theirs -q && git push

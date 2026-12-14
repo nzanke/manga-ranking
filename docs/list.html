@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>コミック新刊の発売日一覧・最新巻｜マンガ注目度ランキング</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=%E3%83%9E%E3%83%B3%E3%82%AC%E6%B3%A8%E7%9B%AE%E5%BA%A6%E3%83%A9%E3%83%B3%E3%82%AD%E3%83%B3%E3%82%B0&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=202612142039">
+<script data-goatcounter="https://nzanke.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><div><h1>マンガ注目度ランキング</h1><p>新刊コミックの評価数・巻数を毎月記録</p></div></div>
+    <nav class="nav" id="nav">
+      <a href="./#rank">全体</a>
+      <a href="./#new">1巻のみ</a>
+      <a href="./#early">3巻まで</a>
+      <a href="#list" data-t="list">発売日一覧</a>
+      <a href="#works" data-t="works">最新巻</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="lctl">
+    <select id="month" aria-label="発売月"></select>
+    <select id="pub" aria-label="出版社"><option value="">出版社：すべて</option></select>
+    <select id="lab" aria-label="レーベル"><option value="">レーベル：すべて</option></select>
+    <input id="q" type="search" placeholder="書名・著者・レーベルで探す">
+  </div>
+  <div class="lctl">
+    <label class="chk"><input type="checkbox" id="first"> 1巻だけ</label>
+    <label class="chk"><input type="checkbox" id="nosp" checked> 特装版などを除く</label>
+    <label class="chk" id="lb-cont" hidden><input type="checkbox" id="cont" checked> 2巻以上の作品だけ</label>
+    <select id="sort" aria-label="並び順" hidden><option value="vol">巻数が多い順</option><option value="date">最新巻の発売日が新しい順</option><option value="name">作品名順</option></select>
+  </div>
+  <p class="lmeta" id="meta"></p>
+  <main class="lout" id="out"></main>
+</div>
+<footer class="foot" id="foot"></footer>
+<script src="list.js?v=202612142039"></script>
+</body>
+</html>

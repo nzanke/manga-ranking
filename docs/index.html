@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>マンガ注目度ランキング</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=%E3%83%9E%E3%83%B3%E3%82%AC%E6%B3%A8%E7%9B%AE%E5%BA%A6%E3%83%A9%E3%83%B3%E3%82%AD%E3%83%B3%E3%82%B0&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=202612142039">
+<script data-goatcounter="https://nzanke.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><div><h1>マンガ注目度ランキング</h1><p>新刊コミックの評価数・巻数を毎月記録</p></div></div>
+    <nav class="nav" id="nav">
+      <a href="#rank" data-v="rank" class="on">全体</a>
+      <a href="#new" data-v="new">1巻のみ</a>
+      <a href="#early" data-v="early">3巻まで</a>
+      <a href="list.html">発売日一覧</a>
+      <a href="list.html#works">最新巻</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="dbar">
+    <div class="dctl">
+      <button id="prev" class="darrow" aria-label="前の期間">‹</button>
+      <button id="pbtn2" class="perbtn" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="perlabel">期間</span><i>▾</i></button>
+      <button id="next" class="darrow" aria-label="次の期間">›</button>
+      <div class="perpanel" id="perpanel" hidden>
+        <div class="perseg" role="tablist">
+          <button data-mode="month" class="on">月</button><button data-mode="year">年</button><button data-mode="range">期間</button>
+        </div>
+        <div class="perpresets" id="perpresets"></div>
+        <div class="perbody" id="perbody"></div>
+      </div>
+    </div>
+    <div class="dday" id="dday"></div>
+    <div class="dbtn"><div class="vwrap"><button id="vbtn" class="pbtn" aria-haspopup="true" aria-expanded="false">表示方法</button><div id="vpanel" class="vpanel" hidden><button id="ibtn" class="vopt" aria-pressed="false">ギャラリー表示</button><button id="wbtn" class="vopt" aria-pressed="false">タイトル全表示</button></div></div><button id="fbtn" class="pbtn" aria-expanded="false">絞り込み<span id="fcount"></span></button></div>
+  </div>
+  <div class="fpanel" id="filters" hidden>
+    <input id="q" type="search" placeholder="タイトル・著者">
+    <select id="pub"><option value="">すべての出版社</option></select>
+    <select id="label"><option value="">すべてのレーベル</option></select>
+    <label class="chk"><input type="checkbox" id="rated"> 評価のある本だけ</label>
+    <button id="freset" class="freset">最初の状態に戻す</button>
+  </div>
+  <div class="gwrap"><table class="g"><colgroup><col class="c-n"><col class="c-t"><col class="c-v"><col class="c-a"><col class="c-c"><col class="c-s"><col class="c-c c-bv"><col class="c-c"><col class="c-p"><col class="c-f"></colgroup><thead><tr>
+    <th class="g-n" rowspan="2"><span class="lg">順位</span><span class="sh">#</span></th><th class="g-t so" rowspan="2" data-k="t">作品</th><th class="g-v so" rowspan="2" data-k="v">巻</th><th class="g-a so" rowspan="2" data-k="a">著者</th><th class="g-h" colspan="2">Amazon</th><th class="g-h" id="bmhead" colspan="2"><span class="lg">読書メーター</span><span class="sh">読メ</span></th><th class="g-p so" rowspan="2" data-k="score"><span class="lg">注目度</span><span class="sh">Pt</span></th><th class="g-f so" rowspan="2" data-k="p">出版社</th>
+  </tr><tr><th class="g-c so" data-k="ac"><span class="lg">レビュー数</span><span class="sh">件数</span></th><th class="g-s so" data-k="ar"><span class="lg">スコア</span><span class="sh">★</span></th><th class="g-c so" data-k="bv"><span class="lg">レビュー数</span><span class="sh">感想</span></th><th class="g-c so" data-k="br"><span class="lg">登録数</span><span class="sh">登録</span></th></tr></thead><tbody id="list"></tbody></table></div>
+  <div class="gal" id="gal" hidden></div>
+  <div id="more" class="more"></div>
+  <p class="note" id="count"></p>
+</div>
+<dialog id="series"><div id="sbody"></div><button id="close" autofocus>閉じる</button></dialog>
+<footer class="foot">書誌は国立国会図書館の全国書誌データ（分類 NDC 726.1）と<a href="https://hon-hikidashi.jp/">ほんのひきだし</a>のコミック新刊発売日一覧から毎日・毎週取得し、評価はAmazon・<a href="https://bookmeter.com/">読書メーター</a>から毎月取得しています。注目度Pt＝Amazonの評価の数＋読書メーターの登録数。対象は2026年1月以降に発売された本（特装版などを除く）。表紙は国立国会図書館サーチ・Amazonの書影です。</footer>
+<script src="app.js?v=202612142039"></script>
+</body>
+</html>
