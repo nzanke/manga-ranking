@@ -4,7 +4,7 @@
 #   docs/data/YYYY-MM.json    … ランキングの月ごとのデータ（2026年1月以降、発売済みの本）
 #   docs/targets.json         … 拡張機能が評価を取りに行く ISBN
 #   data/rank_meta.json       … 読書メーターの書名検索が使う書名・著者
-import json, os, re, runpy, shutil, datetime
+import json, os, re, runpy, shutil, datetime, hashlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -64,10 +64,13 @@ def main():
 
     # ── ランキング ──
     # 行の番号 → 作品の番号。作品の既刊（2024年以降のデータで数えた最大巻数）
-    wid = {}
-    for n, idx in enumerate(works.values()):
-        for i in idx: wid[i] = n
-    wmax = {n: (vnum(rows[rep][5]) or 0) for n, (rep, _) in enumerate(W)}
+    # 作品の番号は、作品のまとめ方の鍵（作品名・出版社・レーベル）から決める固定の番号。
+    # 連番にすると、本が1冊増えるだけで番号がずれ、作り直しの前後の月のデータが混ざったときに別の作品がまとまってしまう
+    wid, wmax = {}, {}
+    for n, (k, idx) in enumerate(works.items()):
+        sid = "w" + hashlib.md5(repr(k).encode()).hexdigest()[:10]
+        for i in idx: wid[i] = sid
+        wmax[sid] = vnum(rows[W[n][0]][5]) or 0
     amz, bm = load("data/amazon.json"), load("data/bookmeter.json")
 
     def released(x):
@@ -83,8 +86,8 @@ def main():
             continue  # 特装版などは評価を取らず、ランキングにも出さない（同じ巻の通常版で数える）
         v = vnum(vol) if vol and not vol.startswith("No.") else None
         a, r = amz.get(isbn, {}), bm.get(isbn, {})
-        s = f"w{wid[i]}"
-        series.setdefault(s, {"n": name, "a": auth, "l": labs[l], "p": pubs[p], "max": wmax.get(wid[i], 0)})
+        s = wid[i]
+        series.setdefault(s, {"n": name, "a": auth, "l": labs[l], "p": pubs[p], "max": wmax.get(s, 0)})
         b = {"d": f"{ym}-{day:02d}" if day > 0 else ym, "p": pubs[p], "l": labs[l], "t": name, "vs": vol, "a": auth, "isbn": isbn,
              "asin": r.get("asin") or a.get("asin") or isbn10(isbn), "v": v, "new": v == 1, "s": s,
              "ar": a.get("rating"), "ac": a.get("count"), "br": r.get("reg"), "bv": r.get("rev"), "bp": r.get("pct"), "bid": r.get("id"), "bam": r.get("asin")}
