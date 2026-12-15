@@ -70,6 +70,12 @@ for r in src:
     m = re.search(r"[（(]\s*(\d+|上|中|下|前編|後編)\s*[）)]\s*$", title)
     if m and re.fullmatch(r"(19|20)\d\d", m.group(1)):
         m = None
+    if not m:
+        # 「暁のヨナ(48)(完)」「シャングリラ・フロンティア(25) ~クソゲーハンター、神ゲーに挑まんとす~」のように、
+        # 巻数の後ろに (完)(仮) や副題が続く書き方。後ろは作品名に含めない
+        m = re.search(r"[（(]\s*(\d+|上|中|下|前編|後編)\s*[）)](?=\s*(?:[（(](?:完|仮|完結)[）)]\s*)+$|\s*[（(][^）)]{2,}[）)]\s*$|\s*[~〜～\-－―]|\s+\S)", title)
+        if m and re.fullmatch(r"(19|20)\d\d", m.group(1)):
+            m = None
     hname, hvol = (title[:m.start()].strip() if m else title), (m.group(1) if m else "")
     hname = re.sub(r"\s*第[0-9A-Za-z]+号$", "", hname)
     hv = re.search(r"\s+\d{4}-[A-Za-z]+\s+volume\s*(\d+)$", hname, re.I)
