@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parent.parent
 NDL = ROOT / "data/ndl_tsv.jsonl.gz"
 HK = ROOT / "data/hikidashi.csv"
 nf = lambda s: unicodedata.normalize("NFKC", s or "").strip()
-SPECIAL = re.compile(r"特装|限定|同梱|特別版|プレミアム|DVD付|Blu-ray付|小冊子付|フィギュア付|グッズ付|付き")
+# 同じ巻の通常版と同時に出る特別版・セット商品（ランキングでは数えない）
+SPECIAL = re.compile(r"特装|限定|同梱|特別版|プレミアム|DVD付|Blu-ray付|小冊子付|フィギュア付|グッズ付|付き|エキスパンションパス|Special edition|BOX\s*セット|BOX\s*SET", re.I)
 
 
 def pub_norm(p):
