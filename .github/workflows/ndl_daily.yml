@@ -2,6 +2,8 @@ name: 国会図書館の新着コミック書誌を取る（毎日）
 on:
   schedule:
     - cron: "13 18 * * *"   # 毎日 3:13（日本時間）
+  push:
+    paths: ["trigger/ndl.txt"]   # このファイルを書き換えると手動で動かせる
   workflow_dispatch:
     inputs:
       day: {description: "その日だけ取る（YYYY-MM-DD）。空なら、まだ取れていない日を最大14日前まで取る", default: ""}
