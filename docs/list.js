@@ -26,8 +26,20 @@ async function loadWorks() {
   WR = await (await fetch("data/works.json?v=" + encodeURIComponent(M.updated))).json();
   WHAY = WR.map(r => norm(r[4] + " " + r[6] + " " + M.labs[r[3]]));
 }
+// 出版社を選んだときは、レーベルをチェックボックスで選ぶ。外したレーベル（番号）を LABOFF に持つ
+let LABOFF = new Set(), LABPUB = null;
 function fillLabs() {
   const p = $("pub").value, keep = $("lab").value, c = {};
+  if (p) {
+    if (p !== LABPUB) { LABOFF.clear(); LABPUB = p; }
+    for (const [pi, ls] of Object.entries(M.pl)) if (pubOk(pi, p)) for (const [l, n] of Object.entries(ls)) c[l] = (c[l] || 0) + n;
+    const ks = Object.keys(c).sort((a, b) => c[b] - c[a]);
+    $("labchk").innerHTML = `<div class="lbar">レーベル（${ks.length}）<button type="button" data-all="1">すべてオン</button><button type="button" data-all="0">すべてオフ</button></div><div class="lbox">`
+      + ks.map(k => `<label><input type="checkbox" value="${k}"${LABOFF.has(k) ? "" : " checked"}>${esc(M.labs[k] || "（レーベルなし）")}<i>${c[k]}</i></label>`).join("") + "</div>";
+    $("labchk").hidden = false; $("lab").hidden = true; $("lab").value = "";
+    return;
+  }
+  $("labchk").hidden = true; $("lab").hidden = false; LABOFF.clear(); LABPUB = null;
   for (const [pi, ls] of Object.entries(M.pl)) if (pubOk(pi, p)) for (const [l, n] of Object.entries(ls)) if (M.labs[l]) c[l] = (c[l] || 0) + n;
   const ks = Object.keys(c).sort((a, b) => M.labs[a].localeCompare(M.labs[b], "ja"));
   $("lab").innerHTML = '<option value="">レーベル：すべて</option>' + ks.map(k => `<option value="${k}">${esc(M.labs[k])}（${c[k]}）</option>`).join("");
@@ -52,6 +64,7 @@ function renderList(reset) {
     const r = R[i];
     if (!pubOk(String(r[2]), p)) continue;
     if (L && String(r[3]) !== L) continue;
+    if (LABOFF.size && LABOFF.has(String(r[3]))) continue;
     if (nosp && r[9]) continue;
     if (first && r[5] !== "1" && r[5] !== "上") continue;
     if (q && !HAY[i].includes(q)) continue;
@@ -80,6 +93,7 @@ function renderWorks(reset) {
     if (cont && r[7] < 2 && vn(r[5]) < 2) continue;
     if (!pubOk(String(r[2]), p)) continue;
     if (L && String(r[3]) !== L) continue;
+    if (LABOFF.size && LABOFF.has(String(r[3]))) continue;
     if (m && r[0] !== m) continue;
     if (q && !WHAY[i].includes(q)) continue;
     ws.push(r);
@@ -121,6 +135,12 @@ function setTab(t) {
 $("out").addEventListener("click", e => { if (e.target.classList.contains("lmore")) render(false); });
 ["month", "lab", "first", "nosp", "cont", "sort"].forEach(id => $(id).addEventListener("change", () => render()));
 $("pub").addEventListener("change", () => { fillLabs(); render(); });
+$("labchk").addEventListener("change", e => { if (e.target.type === "checkbox") { e.target.checked ? LABOFF.delete(e.target.value) : LABOFF.add(e.target.value); render(); } });
+$("labchk").addEventListener("click", e => {
+  const a = e.target.dataset.all; if (a == null) return;
+  $("labchk").querySelectorAll("input").forEach(i => { i.checked = a === "1"; a === "1" ? LABOFF.delete(i.value) : LABOFF.add(i.value); });
+  render();
+});
 let tm; $("q").addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(render, 200); });
 window.onhashchange = () => setTab(location.hash === "#works" ? "works" : "list");
 

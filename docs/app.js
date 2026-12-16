@@ -67,7 +67,28 @@ async function setPeriod(from, to) {
 }
 let OTHER_PUBS = new Set();
 const pubMatch = (bp, p) => !p || (p === "__other" ? OTHER_PUBS.has(bp) : bp === p);
+// 出版社を選んだときは、レーベルをチェックボックスで選ぶ。外したレーベルを LABOFF に持つ
+let LABOFF = new Set(), LABPUB = null;
+function labChecks(p) {
+  const box = $("labchk");
+  if (!p) { box.hidden = true; $("label").hidden = false; LABOFF.clear(); LABPUB = null; return false; }
+  if (p !== LABPUB) { LABOFF.clear(); LABPUB = p; }
+  const c = {};
+  D.books.filter(b => pubMatch(b.p, p)).forEach(b => c[b.l || ""] = (c[b.l || ""] || 0) + 1);
+  const ks = Object.keys(c).sort((a, b) => c[b] - c[a]);
+  box.innerHTML = `<div class="lbar">レーベル（${ks.length}）<button type="button" data-all="1">すべてオン</button><button type="button" data-all="0">すべてオフ</button></div><div class="lbox">`
+    + ks.map(k => `<label><input type="checkbox" value="${esc(k)}"${LABOFF.has(k) ? "" : " checked"}>${esc(k || "（レーベルなし）")}<i>${c[k]}</i></label>`).join("") + "</div>";
+  box.hidden = false; $("label").hidden = true; $("label").value = "";
+  return true;
+}
+$("labchk").addEventListener("change", e => { if (e.target.type === "checkbox") { e.target.checked ? LABOFF.delete(e.target.value) : LABOFF.add(e.target.value); render(); } });
+$("labchk").addEventListener("click", e => {
+  const a = e.target.dataset.all; if (a == null) return;
+  $("labchk").querySelectorAll("input").forEach(i => { i.checked = a === "1"; a === "1" ? LABOFF.delete(i.value) : LABOFF.add(i.value); });
+  render();
+});
 function fillLabels() {
+  if (labChecks($("pub").value)) return;
   const keep = $("label").value, p = $("pub").value;
   const labels = Object.entries(D.books.filter(b => b.l && pubMatch(b.p, p)).reduce((a, b) => (a[b.l] = (a[b.l] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]);
   $("label").innerHTML = '<option value="">すべてのレーベル</option>' + labels.map(([l, n]) => `<option value="${esc(l)}">${esc(l)}（${n}）</option>`).join("");
@@ -178,8 +199,9 @@ function render() {
   if (q) xs = xs.filter(b => (b.t + " " + b.a + " " + b.l).normalize("NFKC").toLowerCase().includes(q));
   if ($("pub").value) xs = xs.filter(b => pubMatch(b.p, $("pub").value));
   if ($("label").value) xs = xs.filter(b => b.l === $("label").value);
+  if ($("pub").value && LABOFF.size) xs = xs.filter(b => !LABOFF.has(b.l || ""));
   if ($("rated").checked) xs = xs.filter(b => b.ac != null || b.br != null);
-  const nf = [q, $("pub").value, $("label").value, $("rated").checked].filter(Boolean).length;
+  const nf = [q, $("pub").value, $("label").value, $("pub").value && LABOFF.size, $("rated").checked].filter(Boolean).length;
   $("fcount").textContent = nf ? nf : ""; $("fbtn").classList.toggle("act", nf > 0);
   xs = [...xs].sort(cmp);
   const maxPt = Math.max(1, ...xs.map(b => b.score || 0));
