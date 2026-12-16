@@ -70,7 +70,8 @@ def main():
     for n, (k, idx) in enumerate(works.items()):
         sid = "w" + hashlib.md5(repr(k).encode()).hexdigest()[:10]
         for i in idx: wid[i] = sid
-        wmax[sid] = vnum(rows[W[n][0]][5]) or 0
+        rv = rows[W[n][0]][5]
+        wmax[sid] = int(rv) if rv.isdigit() else (rv or 0)  # 「上」「下」などは数字に置き換えず、そのまま表示する
     amz, bm = load("data/amazon.json"), load("data/bookmeter.json")
 
     def released(x):

@@ -210,7 +210,9 @@ function mkHeat(all) {
 function heat(k, x) { const t = heatTable[k]; if (!x || !t) return 0; return x >= t[0] ? 1 : x >= t[1] ? 2 : x >= t[2] ? 3 : 0; }
 const AMZ = b => `https://www.amazon.co.jp/dp/${b.asin}`, BM = b => b.bid ? `https://bookmeter.com/books/${b.bid}` : `https://bookmeter.com/b/${b.bam || b.asin}`;
 const lk = (u, t) => `<a class="nl" href="${u}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${t}</a>`;
-const volTxt = (b) => b.v != null ? String(b.v) : (b.vs || "—");
+// 表示は元の巻数の書き方（「上」「下」は数字に置き換えない）。b.v は並べ替え用
+const volTxt = (b) => b.vs || (b.v != null ? String(b.v) : "—");
+const isNum = (v) => /^\d+$/.test(String(v));
 const auShort = (a) => (a || "").split(/[\s　]*[／,，、]/)[0];
 function row(b, n, maxPt) {
   const ha = heat("ac", b.ac), hb = heat("br", b.br), hp = heat("score", b.score);
@@ -225,7 +227,7 @@ function card(b, n) {
   const hp = heat("score", b.score);
   return `<div class="gc" onclick="openSeries('${esc(b.s)}')">
   <div class="gimg">${cover(b)}<span class="grk">${n}</span><span class="pt${hp ? " h" + hp : ""}">${b.score || "—"}</span></div>
-  <div class="gtx"><b>${esc(b.t)}${b.v != null || b.vs ? `<em class="vol">${esc(volTxt(b))}${b.v != null ? "巻" : ""}</em>` : ""}</b><small>${esc(auShort(b.a))}</small>
+  <div class="gtx"><b>${esc(b.t)}${b.v != null || b.vs ? `<em class="vol">${esc(volTxt(b))}${isNum(volTxt(b)) ? "巻" : ""}</em>` : ""}</b><small>${esc(auShort(b.a))}</small>
   <small class="gn">${esc(b.p)}　Amazon ${b.ac != null ? lk(AMZ(b), fmt(b.ac) + "・★" + (b.ar ?? "—")) : "—"}　読メ ${b.br != null ? lk(BM(b), fmt(b.br)) : "—"}</small></div></div>`;
 }
 function openSeries(k) {
@@ -233,7 +235,7 @@ function openSeries(k) {
   const s = D.series[k], vs = D.books.filter(b => b.s === k).sort((a, b) => (a.v || 0) - (b.v || 0) || a.d.localeCompare(b.d));
   const f = vs[vs.length - 1];
   $("sbody").innerHTML = `<div class="w-hero">${cover(f)}<div class="w-name"><h2>${esc(s.n)}</h2><span>${esc(s.a)}</span><span>${esc(s.p)}　${esc(s.l)}</span></div></div>
-  <div class="kpi"><div><small>最新巻</small><b>${s.max || "—"}<em>${s.max ? "巻" : ""}</em></b></div>
+  <div class="kpi"><div><small>最新巻</small><b>${s.max || "—"}<em>${isNum(s.max) ? "巻" : ""}</em></b></div>
   <div><small>この期間</small><b>${vs.length}<em>冊</em></b></div>
   <div><small>Amazon評価数</small><b>${vs.some(b => b.ac != null) ? fmt(vs.reduce((a, b) => a + (b.ac || 0), 0)) + "<em>件</em>" : "—"}</b></div>
   <div><small>読書メーター登録</small><b>${vs.some(b => b.br != null) ? fmt(vs.reduce((a, b) => a + (b.br || 0), 0)) : "—"}</b></div></div>
