@@ -54,14 +54,20 @@ async function setPeriod(from, to) {
   // 出版社・レーベルの選択肢はその期間の本から作る（選んでいたものは残す）
   const keepP = $("pub").value;
   const pubs = Object.entries(D.books.reduce((a, b) => (a[b.p] = (a[b.p] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]);
-  $("pub").innerHTML = '<option value="">すべての出版社</option>' + pubs.map(([p, n]) => `<option value="${esc(p)}">${esc(p)}（${n}）</option>`).join("");
-  if (pubs.some(([p]) => p === keepP)) $("pub").value = keepP;
+  // 冊数の20位以下の出版社は「その他の出版社」でまとめて選べる（出版社ごとの選択肢も残す）
+  OTHER_PUBS = new Set(pubs.slice(19).map(([p]) => p));
+  const nOther = pubs.slice(19).reduce((a, [, n]) => a + n, 0);
+  $("pub").innerHTML = '<option value="">すべての出版社</option>' + pubs.map(([p, n]) => `<option value="${esc(p)}">${esc(p)}（${n}）</option>`).join("")
+    + (OTHER_PUBS.size ? `<option value="__other">その他の出版社（20位以下・${OTHER_PUBS.size}社 ${nOther}）</option>` : "");
+  if (pubs.some(([p]) => p === keepP) || (keepP === "__other" && OTHER_PUBS.size)) $("pub").value = keepP;
   fillLabels();
   render();
 }
+let OTHER_PUBS = new Set();
+const pubMatch = (bp, p) => !p || (p === "__other" ? OTHER_PUBS.has(bp) : bp === p);
 function fillLabels() {
   const keep = $("label").value, p = $("pub").value;
-  const labels = Object.entries(D.books.filter(b => b.l && (!p || b.p === p)).reduce((a, b) => (a[b.l] = (a[b.l] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]);
+  const labels = Object.entries(D.books.filter(b => b.l && pubMatch(b.p, p)).reduce((a, b) => (a[b.l] = (a[b.l] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]);
   $("label").innerHTML = '<option value="">すべてのレーベル</option>' + labels.map(([l, n]) => `<option value="${esc(l)}">${esc(l)}（${n}）</option>`).join("");
   if (labels.some(([l]) => l === keep)) $("label").value = keep;
 }
@@ -168,7 +174,7 @@ function render() {
   if (view === "early") xs = xs.filter(b => b.v != null && b.v <= 3);
   const q = $("q").value.normalize("NFKC").trim().toLowerCase();
   if (q) xs = xs.filter(b => (b.t + " " + b.a + " " + b.l).normalize("NFKC").toLowerCase().includes(q));
-  if ($("pub").value) xs = xs.filter(b => b.p === $("pub").value);
+  if ($("pub").value) xs = xs.filter(b => pubMatch(b.p, $("pub").value));
   if ($("label").value) xs = xs.filter(b => b.l === $("label").value);
   if ($("rated").checked) xs = xs.filter(b => b.ac != null || b.br != null);
   const nf = [q, $("pub").value, $("label").value, $("rated").checked].filter(Boolean).length;

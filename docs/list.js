@@ -6,6 +6,8 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&
 const PAGE = 300;
 let M, tab = "list", shown = 0, R = [], HAY = [], WR = null, WHAY = null;
 const cache = {};
+let OTHER_PUBS = new Set();
+const pubOk = (pi, p) => !p || (p === "__other" ? OTHER_PUBS.has(pi) : pi === p);
 const today = new Date();
 const cur = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0");
 
@@ -26,7 +28,7 @@ async function loadWorks() {
 }
 function fillLabs() {
   const p = $("pub").value, keep = $("lab").value, c = {};
-  for (const [pi, ls] of Object.entries(M.pl)) if (!p || pi === p) for (const [l, n] of Object.entries(ls)) if (M.labs[l]) c[l] = (c[l] || 0) + n;
+  for (const [pi, ls] of Object.entries(M.pl)) if (pubOk(pi, p)) for (const [l, n] of Object.entries(ls)) if (M.labs[l]) c[l] = (c[l] || 0) + n;
   const ks = Object.keys(c).sort((a, b) => M.labs[a].localeCompare(M.labs[b], "ja"));
   $("lab").innerHTML = '<option value="">レーベル：すべて</option>' + ks.map(k => `<option value="${k}">${esc(M.labs[k])}（${c[k]}）</option>`).join("");
   if (ks.includes(keep)) $("lab").value = keep;
@@ -48,7 +50,7 @@ function renderList(reset) {
   const ids = [];
   for (let i = 0; i < R.length; i++) {
     const r = R[i];
-    if (p && String(r[2]) !== p) continue;
+    if (!pubOk(String(r[2]), p)) continue;
     if (L && String(r[3]) !== L) continue;
     if (nosp && r[9]) continue;
     if (first && r[5] !== "1" && r[5] !== "上") continue;
@@ -76,7 +78,7 @@ function renderWorks(reset) {
   for (let i = 0; i < WR.length; i++) {
     const r = WR[i];
     if (cont && r[7] < 2 && vn(r[5]) < 2) continue;
-    if (p && String(r[2]) !== p) continue;
+    if (!pubOk(String(r[2]), p)) continue;
     if (L && String(r[3]) !== L) continue;
     if (m && r[0] !== m) continue;
     if (q && !WHAY[i].includes(q)) continue;
@@ -128,7 +130,11 @@ fetch("data/meta.json?v=" + Date.now()).then(r => r.json()).then(meta => {
   $("month").innerHTML = '<option value="">発売月：すべて</option>' + ms.map(m => `<option value="${m}">${m.replace("-", "年")}月（${M.months[m]}冊）</option>`).join("");
   $("month").value = M.months[cur] ? cur : ms[0];
   const pc = {}; for (const [p, ls] of Object.entries(M.pl)) pc[p] = Object.values(ls).reduce((a, b) => a + b, 0);
-  $("pub").innerHTML += Object.keys(pc).sort((a, b) => pc[b] - pc[a]).map(p => `<option value="${p}">${esc(M.pubs[p])}（${pc[p]}）</option>`).join("");
+  const order = Object.keys(pc).sort((a, b) => pc[b] - pc[a]);
+  // 冊数の20位以下の出版社は「その他の出版社」でまとめて選べる（出版社ごとの選択肢も残す）
+  OTHER_PUBS = new Set(order.slice(19));
+  $("pub").innerHTML += order.map(p => `<option value="${p}">${esc(M.pubs[p])}（${pc[p]}）</option>`).join("")
+    + `<option value="__other">その他の出版社（20位以下・${OTHER_PUBS.size}社 ${order.slice(19).reduce((a, p) => a + pc[p], 0)}）</option>`;
   fillLabs();
   $("foot").innerHTML = `全${M.total.toLocaleString()}冊・更新 ${esc(M.updated)}。国立国会図書館の全国書誌データ（分類 NDC 726.1、ISBNのあるもの、2024年以降）を土台に、<a href="https://hon-hikidashi.jp/">ほんのひきだし</a>「コミック新刊発売日一覧」で発売日（日まで）・予価を補い、国会図書館にまだない本（発売前の新刊、国会図書館では特装版だけが載っている巻の通常版など。成人向けは除く）を足しています。「日付不明」の本は国会図書館の書誌だけにあるもので、発売日は年月までです。「最新巻」は2024年以降に出た巻のうち最も大きい巻数（特装版も含めて数える）で、それより前に出た巻は数えていません。`;
   setTab(location.hash === "#works" ? "works" : "list");
