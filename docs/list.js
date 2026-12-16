@@ -131,10 +131,12 @@ fetch("data/meta.json?v=" + Date.now()).then(r => r.json()).then(meta => {
   $("month").value = M.months[cur] ? cur : ms[0];
   const pc = {}; for (const [p, ls] of Object.entries(M.pl)) pc[p] = Object.values(ls).reduce((a, b) => a + b, 0);
   const order = Object.keys(pc).sort((a, b) => pc[b] - pc[a]);
-  // 冊数の20位以下の出版社は「その他の出版社」でまとめて選べる（出版社ごとの選択肢も残す）
-  OTHER_PUBS = new Set(order.slice(19));
-  $("pub").innerHTML += order.map(p => `<option value="${p}">${esc(M.pubs[p])}（${pc[p]}）</option>`).join("")
-    + `<option value="__other">その他の出版社（20位以下・${OTHER_PUBS.size}社 ${order.slice(19).reduce((a, p) => a + pc[p], 0)}）</option>`;
+  // 冊数の21位以下の出版社は「その他の出版社」でまとめて選べる。20位の出版社のすぐ下に置く（出版社ごとの選択肢も残す）
+  OTHER_PUBS = new Set(order.slice(20));
+  const opt = p => `<option value="${p}">${esc(M.pubs[p])}（${pc[p]}）</option>`;
+  $("pub").innerHTML += order.slice(0, 20).map(opt).join("")
+    + `<option value="__other">その他の出版社（21位以下・${OTHER_PUBS.size}社 ${order.slice(20).reduce((a, p) => a + pc[p], 0)}）</option>`
+    + order.slice(20).map(opt).join("");
   fillLabs();
   $("foot").innerHTML = `全${M.total.toLocaleString()}冊・更新 ${esc(M.updated)}。国立国会図書館の全国書誌データ（分類 NDC 726.1、ISBNのあるもの、2024年以降）を土台に、<a href="https://hon-hikidashi.jp/">ほんのひきだし</a>「コミック新刊発売日一覧」で発売日（日まで）・予価を補い、国会図書館にまだない本（発売前の新刊、国会図書館では特装版だけが載っている巻の通常版など。成人向けは除く）を足しています。「日付不明」の本は国会図書館の書誌だけにあるもので、発売日は年月までです。「最新巻」は2024年以降に出た巻のうち最も大きい巻数（特装版も含めて数える）で、それより前に出た巻は数えていません。`;
   setTab(location.hash === "#works" ? "works" : "list");

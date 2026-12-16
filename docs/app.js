@@ -54,11 +54,13 @@ async function setPeriod(from, to) {
   // 出版社・レーベルの選択肢はその期間の本から作る（選んでいたものは残す）
   const keepP = $("pub").value;
   const pubs = Object.entries(D.books.reduce((a, b) => (a[b.p] = (a[b.p] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]);
-  // 冊数の20位以下の出版社は「その他の出版社」でまとめて選べる（出版社ごとの選択肢も残す）
-  OTHER_PUBS = new Set(pubs.slice(19).map(([p]) => p));
-  const nOther = pubs.slice(19).reduce((a, [, n]) => a + n, 0);
-  $("pub").innerHTML = '<option value="">すべての出版社</option>' + pubs.map(([p, n]) => `<option value="${esc(p)}">${esc(p)}（${n}）</option>`).join("")
-    + (OTHER_PUBS.size ? `<option value="__other">その他の出版社（20位以下・${OTHER_PUBS.size}社 ${nOther}）</option>` : "");
+  // 冊数の21位以下の出版社は「その他の出版社」でまとめて選べる。20位の出版社のすぐ下に置く（出版社ごとの選択肢も残す）
+  OTHER_PUBS = new Set(pubs.slice(20).map(([p]) => p));
+  const nOther = pubs.slice(20).reduce((a, [, n]) => a + n, 0);
+  const opt = ([p, n]) => `<option value="${esc(p)}">${esc(p)}（${n}）</option>`;
+  $("pub").innerHTML = '<option value="">すべての出版社</option>' + pubs.slice(0, 20).map(opt).join("")
+    + (OTHER_PUBS.size ? `<option value="__other">その他の出版社（21位以下・${OTHER_PUBS.size}社 ${nOther}）</option>` : "")
+    + pubs.slice(20).map(opt).join("");
   if (pubs.some(([p]) => p === keepP) || (keepP === "__other" && OTHER_PUBS.size)) $("pub").value = keepP;
   fillLabels();
   render();
