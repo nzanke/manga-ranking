@@ -120,7 +120,7 @@ document.addEventListener("click", closeV);
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeV(); });
 $("wbtn").onclick = () => { wrapT = !wrapT; try { localStorage.setItem("mg-wrap", wrapT ? "1" : "0"); } catch (e) {} applyWrap(); };
 applyWrap();
-$("ibtn").onclick = () => { showImg = !showImg; try { localStorage.setItem("mg-img", showImg ? "1" : "0"); } catch (e) {} render(); };
+$("ibtn").onclick = () => { showImg = !showImg; try { localStorage.setItem("mg-img", showImg ? "1" : "0"); } catch (e) {} closeV(); render(); };
 $("fbtn").onclick = () => { const f = $("filters"); f.hidden = !f.hidden; $("fbtn").setAttribute("aria-expanded", !f.hidden); };
 $("freset").onclick = () => { $("q").value = ""; $("pub").value = ""; fillLabels(); $("label").value = ""; $("rated").checked = false; render(); };
 $("prev").onclick = () => stepPeriod(-1); $("next").onclick = () => stepPeriod(1);
@@ -253,12 +253,21 @@ function row(b, n, maxPt) {
   <td class="g-t" onclick="openSeries('${esc(b.s)}')"><div class="row">${cover(b)}<b>${esc(b.t)}</b></div></td><td class="g-v">${esc(volTxt(b))}</td><td class="g-a" title="${esc(b.a)}">${esc(auShort(b.a))}</td>
   ${amz}${bmt}<td class="g-p"><span class="pt${hp ? " h" + hp : ""}">${b.score || "—"}</span></td><td class="g-f" title="${esc(b.p)}　${esc(b.l)}">${esc(b.p)}</td></tr>`;
 }
+// ギャラリーのカード。評価は Amazon・読書メーターの2つの枠に分け、枠ごとそのサイトへのリンクにする
 function card(b, n) {
-  const hp = heat("score", b.score);
+  const hp = heat("score", b.score), vt = volTxt(b);
+  const stop = 'onclick="event.stopPropagation()" target="_blank" rel="noopener"';
+  const amz = b.ac != null
+    ? `<a class="gs" href="${AMZ(b)}" ${stop}><span class="gs-k">Amazon</span><span class="gs-v">★${b.ar != null ? b.ar.toFixed(1) : "—"}</span><span class="gs-s">${fmt(b.ac)}件</span></a>`
+    : `<span class="gs na"><span class="gs-k">Amazon</span><span class="gs-v">—</span><span class="gs-s">評価なし</span></span>`;
+  const bm = b.br != null
+    ? `<a class="gs" href="${BM(b)}" ${stop}><span class="gs-k">読書メーター</span><span class="gs-v">${fmt(b.br)}<i>登録</i></span><span class="gs-s">感想 ${fmt(b.bv ?? 0)}</span></a>`
+    : `<span class="gs na"><span class="gs-k">読書メーター</span><span class="gs-v">—</span><span class="gs-s">登録なし</span></span>`;
   return `<div class="gc" onclick="openSeries('${esc(b.s)}')">
   <div class="gimg">${cover(b)}<span class="grk">${n}</span><span class="pt${hp ? " h" + hp : ""}">${b.score || "—"}</span></div>
-  <div class="gtx"><b>${esc(b.t)}${b.v != null || b.vs ? `<em class="vol">${esc(volTxt(b))}${isNum(volTxt(b)) ? "巻" : ""}</em>` : ""}</b><small>${esc(auShort(b.a))}</small>
-  <small class="gn">${esc(b.p)}　Amazon ${b.ac != null ? lk(AMZ(b), fmt(b.ac) + "・★" + (b.ar ?? "—")) : "—"}　読メ ${b.br != null ? lk(BM(b), fmt(b.br)) : "—"}</small></div></div>`;
+  <div class="gtx"><b class="gt">${esc(b.t)}${vt !== "—" ? `<em class="vol">${esc(vt)}${isNum(vt) ? "巻" : ""}</em>` : ""}</b>
+  <small class="ga">${esc(auShort(b.a))}</small><small class="gp">${esc(b.p)}</small>
+  <div class="gstat">${amz}${bm}</div></div></div>`;
 }
 function openSeries(k) {
   if (!k) return;
