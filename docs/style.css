@@ -580,3 +580,34 @@ a.gs:hover{border-color:var(--accent)}
 /* 表紙の枠は 2:3 で固定し、どの表紙も同じ高さにそろえる */
 .gimg{aspect-ratio:2/3;overflow:hidden}
 .gimg img.cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* ギャラリー：スマホは3列。評価は2行の小さな表にする */
+.gs-k .sh{display:none}
+@media (max-width:520px){
+  .gal{grid-template-columns:repeat(3,1fr);gap:6px}
+  .gtx{padding:5px 5px 6px;gap:0}
+  .gtx b.gt{font-size:12px;line-height:1.4;margin-bottom:1px}
+  .gtx b.gt em.vol{font-size:11px;margin-left:3px}
+  .gtx small.ga,.gtx small.gp{font-size:11px;line-height:1.5}
+  .grk{left:4px;top:4px;min-width:20px;height:20px;font-size:11px;padding:0 3px}
+  .gimg .pt{right:4px;bottom:4px;min-width:34px;height:20px;font-size:12px;padding:0 3px}
+  .gstat{grid-template-columns:1fr;gap:0;padding-top:4px;margin-top:auto;border-top:1px solid var(--line)}
+  .gs{flex-direction:row;align-items:baseline;gap:4px;padding:2px 0;border:0;border-radius:0;background:none}
+  .gs + .gs{border-top:1px dotted var(--line)}
+  .gs-k{flex:0 0 auto;font-size:11px;color:var(--muted)}
+  .gs-k .lg{display:none}.gs-k .sh{display:inline}
+  .gs-v{font-size:12px;line-height:1.5}
+  .gs-v i{font-size:10px;margin-left:1px}
+  .gs-s{margin-left:auto;font-size:11px}
+  .gs-s.bv{display:none}
+}
+.gs-s i.u{font-style:normal}
+@media (max-width:520px){.gs-s i.u{display:none}}
+@media (max-width:520px){
+  .gs{gap:3px}
+  .gs-k{font-size:10px;letter-spacing:-.02em}
+  .gs-v{font-size:11.5px}
+  .gs-s{font-size:11px;letter-spacing:-.02em}
+}
+@media (max-width:520px){.gs{flex-wrap:wrap;row-gap:0}}
+.gtx b.gt em.vol{display:inline-block}

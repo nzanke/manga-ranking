@@ -258,11 +258,11 @@ function card(b, n) {
   const hp = heat("score", b.score), vt = volTxt(b);
   const stop = 'onclick="event.stopPropagation()" target="_blank" rel="noopener"';
   const amz = b.ac != null
-    ? `<a class="gs" href="${AMZ(b)}" ${stop}><span class="gs-k">Amazon</span><span class="gs-v">★${b.ar != null ? b.ar.toFixed(1) : "—"}</span><span class="gs-s">${fmt(b.ac)}件</span></a>`
+    ? `<a class="gs" href="${AMZ(b)}" ${stop}><span class="gs-k">Amazon</span><span class="gs-v">★${b.ar != null ? b.ar.toFixed(1) : "—"}</span><span class="gs-s">${fmt(b.ac)}<i class="u">件</i></span></a>`
     : `<span class="gs na"><span class="gs-k">Amazon</span><span class="gs-v">—</span><span class="gs-s">評価なし</span></span>`;
   const bm = b.br != null
-    ? `<a class="gs" href="${BM(b)}" ${stop}><span class="gs-k">読書メーター</span><span class="gs-v">${fmt(b.br)}<i>登録</i></span><span class="gs-s">感想 ${fmt(b.bv ?? 0)}</span></a>`
-    : `<span class="gs na"><span class="gs-k">読書メーター</span><span class="gs-v">—</span><span class="gs-s">登録なし</span></span>`;
+    ? `<a class="gs" href="${BM(b)}" ${stop}><span class="gs-k"><span class="lg">読書メーター</span><span class="sh">読メ</span></span><span class="gs-v">${fmt(b.br)}<i>登録</i></span><span class="gs-s bv">感想 ${fmt(b.bv ?? 0)}</span></a>`
+    : `<span class="gs na"><span class="gs-k"><span class="lg">読書メーター</span><span class="sh">読メ</span></span><span class="gs-v">—</span><span class="gs-s bv">登録なし</span></span>`;
   return `<div class="gc" onclick="openSeries('${esc(b.s)}')">
   <div class="gimg">${cover(b)}<span class="grk">${n}</span><span class="pt${hp ? " h" + hp : ""}">${b.score || "—"}</span></div>
   <div class="gtx"><b class="gt">${esc(b.t)}${vt !== "—" ? `<em class="vol">${esc(vt)}${isNum(vt) ? "巻" : ""}</em>` : ""}</b>
