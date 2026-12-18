@@ -1,0 +1,16 @@
+name: 試験：表紙の出どころを数える
+on:
+  push:
+    paths: [".github/workflows/count_covers.yml"]
+permissions: {contents: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/count_covers.py
+        env: {LIMIT: "300"}
+      - run: |
+          git config user.name nzanke && git config user.email nzanke@users.noreply.github.com
+          git add test && git commit -qm "試験：表紙の出どころを数えた結果" && git pull -q --rebase && git push
