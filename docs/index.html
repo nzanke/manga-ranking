@@ -7,13 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=%E3%83%9E%E3%83%B3%E3%82%AC%E6%B3%A8%E7%9B%AE%E5%BA%A6%E3%83%A9%E3%83%B3%E3%82%AD%E3%83%B3%E3%82%B0&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612170812">
+<link rel="stylesheet" href="style.css?v=69d6a242221">
 <script data-goatcounter="https://nzanke.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header class="top">
   <div class="top-in">
     <div class="brand"><div><h1>マンガ注目度ランキング</h1><p>新刊コミックの評価数・巻数を毎月記録</p></div></div>
+    <button type="button" class="aboutbtn" onclick="document.getElementById('about').showModal()">🔍 サイト説明</button>
     <nav class="nav" id="nav">
       <a href="#rank" data-v="rank" class="on">全体</a>
       <a href="#new" data-v="new">1巻のみ</a>
@@ -56,7 +57,7 @@
   <p class="note" id="count"></p>
 </div>
 <dialog id="series"><div id="sbody"></div><button id="close" autofocus>閉じる</button></dialog>
-<footer class="foot">書誌は国立国会図書館の全国書誌データ（分類 NDC 726.1）と<a href="https://hon-hikidashi.jp/">ほんのひきだし</a>のコミック新刊発売日一覧から毎日・毎週取得し、評価はAmazon・<a href="https://bookmeter.com/">読書メーター</a>から毎月取得しています。注目度Pt＝Amazonの評価の数＋読書メーターの登録数。対象は2026年1月以降に発売された本（特装版などを除く）。表紙は国立国会図書館サーチ・Amazonの書影です。</footer>
-<script src="app.js?v=202612170812"></script>
+<dialog id="about" class="about"><div class="about-in"><h2>サイト説明</h2><p>書誌は国立国会図書館の全国書誌データ（分類 NDC 726.1）などから取得し、評価はAmazon・読書メーターから毎月取得しています。注目度Pt＝Amazonの評価の数＋読書メーターの登録数。対象は2026年1月以降に発売された本（特装版などを除く）。表紙は国立国会図書館サーチ・Amazonの書影です</p></div><button onclick="this.closest('dialog').close()">閉じる</button></dialog>
+<script src="app.js?v=69d6a242221"></script>
 </body>
 </html>
