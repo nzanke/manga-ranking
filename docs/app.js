@@ -273,13 +273,13 @@ function openSeries(k) {
   if (!k) return;
   const s = D.series[k], vs = D.books.filter(b => b.s === k).sort((a, b) => (a.v || 0) - (b.v || 0) || a.d.localeCompare(b.d));
   const f = vs[vs.length - 1];
+  // 最新巻は表に入れる。表に最新巻の行があれば「最新巻」と添え、なければ（期間の外なら）先頭に1行足す
+  const isLatest = (b) => s.max && volTxt(b) === String(s.max);
+  const latestRow = s.max && !vs.some(isLatest)
+    ? `<tr><td class="g-n">${esc(s.max)}</td><td class="g-t" style="cursor:default"><div class="tx"><b>最新巻<em class="lt">最新巻</em></b><small>表示中の期間より後、または前に刊行</small></div></td><td class="g-c na">—</td><td class="g-c na">—</td></tr>` : "";
   $("sbody").innerHTML = `<div class="w-hero">${cover(f)}<div class="w-name"><h2>${esc(s.n)}</h2><span>${esc(s.a)}</span><span>${esc(s.p)}　${esc(s.l)}</span></div></div>
-  <div class="kpi"><div><small>最新巻</small><b>${s.max || "—"}<em>${isNum(s.max) ? "巻" : ""}</em></b></div>
-  <div><small>この期間</small><b>${vs.length}<em>冊</em></b></div>
-  <div><small>Amazon評価数</small><b>${vs.some(b => b.ac != null) ? fmt(vs.reduce((a, b) => a + (b.ac || 0), 0)) + "<em>件</em>" : "—"}</b></div>
-  <div><small>読書メーター登録</small><b>${vs.some(b => b.br != null) ? fmt(vs.reduce((a, b) => a + (b.br || 0), 0)) : "—"}</b></div></div>
   <div class="gwrap"><table class="g w-tbl"><thead><tr><th class="g-n">巻</th><th class="g-t">タイトル</th><th class="g-c">Amazon</th><th class="g-c">読メ</th></tr></thead><tbody>
-  ${vs.map(b => `<tr><td class="g-n">${esc(volTxt(b))}</td><td class="g-t" style="cursor:default"><div class="tx"><b>${esc(b.t)}</b><small>${b.d.replace(/-/g, ".")}　<a href="${AMZ(b)}" target="_blank" rel="noopener">Amazon</a>　<a href="${BM(b)}" target="_blank" rel="noopener">読書メーター</a></small></div></td>
+  ${latestRow}${vs.map(b => `<tr><td class="g-n">${esc(volTxt(b))}</td><td class="g-t" style="cursor:default"><div class="tx"><b>${esc(b.t)}${isLatest(b) ? '<em class="lt">最新巻</em>' : ""}</b><small>${b.d.replace(/-/g, ".")}　<a href="${AMZ(b)}" target="_blank" rel="noopener">Amazon</a>　<a href="${BM(b)}" target="_blank" rel="noopener">読書メーター</a></small></div></td>
   ${b.ac != null ? `<td class="g-c">${lk(AMZ(b), fmt(b.ac))}<small>★${b.ar ?? "—"}</small></td>` : '<td class="g-c na">—</td>'}
   ${b.br != null ? `<td class="g-c">${lk(BM(b), fmt(b.br))}<small>${b.bp ?? "—"}%</small></td>` : '<td class="g-c na">—</td>'}</tr>`).join("")}
   </tbody></table></div>
